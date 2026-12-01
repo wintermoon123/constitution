@@ -14,7 +14,7 @@ GitHub Pages：<https://wintermoon123.github.io/constitution/>
 | `解锁你的中医体质.html` | 与 `index.html` 内容一致的原始副本，保留原始命名便于本地归档 |
 | `.nojekyll` | 告知 GitHub Pages 跳过 Jekyll 构建，直接按静态文件发布 |
 | `.gitignore` | 忽略系统文件与本地工作数据 |
-| `favicon.png` | 浏览器标签页图标（64×64，白底黑线条，不透明；深浅色标签页通用） |
+| `favicon.png` | 浏览器标签页图标（64×64，透明底黑线条） |
 | `apple-touch-icon.png` | iOS「添加到主屏」图标（180×180，白底黑线条，不透明） |
 | `clipboard-minus.png` | 站点图标源图（24×24，透明底黑线） |
 
