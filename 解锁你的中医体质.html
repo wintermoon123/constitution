@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>解锁你的中医体质 | 九种体质辨识测试</title>
+  <meta name="description" content="依据中华中医药学会《中医体质分类与判定》（ZYYXH/T 157—2009）九种体质框架精简改编，27 题五级评分，辨识你的主导体质、兼夹倾向与日常调养方向。健康科普自测，不替代中医面诊辨证。">
+  <style>
+    /* ============ Design tokens ============ */
+    :root {
+      --bg: #FAF9F5;
+      --surface: #FFFFFF;
+      --surface-2: #F1EFE7;
+      --text: #1A1F1B;
+      --text-muted: #4B554E;
+      --border: #6B7280;
+      --border-soft: #D8D5C9;
+      --primary: #2F6B4F;
+      --primary-hover: #23533D;
+      --on-primary: #FFFFFF;
+      --focus: #B45309;
+      --shadow: 0 1px 2px rgba(26,31,27,.06), 0 8px 24px rgba(26,31,27,.05);
+      --tag-green-bg: #DCEFE5; --tag-green-text: #14532D;
+      --tag-blue-bg: #DBEAFE;  --tag-blue-text: #1E3A8A;
+      --tag-peach-bg: #FCE7D3; --tag-peach-text: #7C2D12;
+      --tag-purple-bg:#EDE9FE; --tag-purple-text: #5B21B6;
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #101613;
+      --surface: #18221D;
+      --surface-2: #213028;
+      --text: #F3F6F3;
+      --text-muted: #CBD6CF;
+      --border: #93A59B;
+      --border-soft: #2E3F36;
+      --primary: #7FBF9E;
+      --primary-hover: #A5D6BE;
+      --on-primary: #101613;
+      --focus: #FCA5A5;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+      --tag-green-bg: #14532D; --tag-green-text: #DCEFE5;
+      --tag-blue-bg: #1E3A8A;  --tag-blue-text: #DBEAFE;
+      --tag-peach-bg: #7C2D12; --tag-peach-text: #FCE7D3;
+      --tag-purple-bg:#5B21B6; --tag-purple-text: #EDE9FE;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+    a { color: var(--primary); }
+    h1, h2, h3 { line-height: 1.25; letter-spacing: -0.02em; }
+    p { margin: 0 0 16px; }
+    .wrap { width: min(880px, calc(100% - 48px)); margin-inline: auto; }
+    :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+    /* ============ Header ============ */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .header-inner { display: flex; align-items: center; gap: 16px; min-height: 68px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .header-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      background: var(--surface); color: var(--text); border: 2px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    /* ============ Views ============ */
+    .view { display: none; padding: 48px 0 80px; }
+    .view.active { display: block; }
+
+    /* Home */
+    .hero { text-align: center; padding: 32px 0 24px; }
+    .hero .eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--tag-green-bg); color: var(--tag-green-text);
+      font-weight: 700; font-size: .85rem; margin-bottom: 20px;
+    }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 16px; }
+    .hero p.lead { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 12px; }
+
+    .type-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 28px 0 8px; }
+    .chip { padding: 5px 13px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+    .chip-green { background: var(--tag-green-bg); color: var(--tag-green-text); }
+    .chip-blue  { background: var(--tag-blue-bg);  color: var(--tag-blue-text); }
+    .chip-peach { background: var(--tag-peach-bg); color: var(--tag-peach-text); }
+    .chip-purple{ background: var(--tag-purple-bg); color: var(--tag-purple-text); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 52px; padding: 0 32px; border-radius: 12px; border: 0;
+      background: var(--primary); color: var(--on-primary);
+      font-family: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      transition: background .16s ease, transform .12s ease;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(.98); }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 2px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface-2); }
+    a.btn { text-decoration: none; }
+    .home-actions { text-align: center; margin-top: 28px; }
+
+    /* Source / disclaimer blocks */
+    .note-block {
+      margin-top: 32px; padding: 20px 22px; border-radius: var(--radius);
+      background: var(--surface-2); border: 1px solid var(--border-soft);
+      font-size: .86rem; color: var(--text-muted);
+    }
+    .note-block h3 { margin: 0 0 10px; font-size: .95rem; color: var(--text); }
+    .note-block p { margin: 0 0 8px; }
+    .note-block p:last-child { margin-bottom: 0; }
+    .note-block ul { margin: 0; padding-left: 18px; }
+    .note-block li { margin-bottom: 6px; }
+
+    /* Quiz */
+    .quiz-top { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .quiz-count { font-weight: 700; color: var(--text-muted); font-size: .9rem; white-space: nowrap; }
+    .progress { flex: 1; height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width .25s ease; }
+
+    .question-card {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow);
+    }
+    .question-card .stem { font-size: .9rem; color: var(--text-muted); margin: 0 0 10px; }
+    .question-card h2 { font-size: clamp(1.25rem, 3.2vw, 1.55rem); margin: 0 0 28px; }
+    .options { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      display: flex; gap: 14px; align-items: center; text-align: left;
+      padding: 16px 18px; border: 2px solid var(--border-soft); border-radius: 12px;
+      background: var(--surface); color: var(--text); font-family: inherit;
+      font-size: 1rem; line-height: 1.55; cursor: pointer; transition: border-color .15s ease, background .15s ease;
+    }
+    .option:hover { border-color: var(--primary); background: var(--surface-2); }
+    .option .opt-key {
+      flex: none; width: 30px; height: 30px; display: grid; place-items: center;
+      border-radius: 8px; background: var(--surface-2); font-weight: 800; color: var(--primary);
+    }
+    .option:hover .opt-key { background: var(--tag-green-bg); }
+    .option .opt-scale { margin-left: auto; font-size: .8rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* Result */
+    .result-head { text-align: center; padding: 16px 0 28px; }
+    .result-head .eyebrow {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--tag-purple-bg); color: var(--tag-purple-text);
+      font-weight: 700; font-size: .85rem; margin-bottom: 18px;
+    }
+    .result-head h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); margin: 0 0 14px; }
+    .result-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+    .result-body {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .result-body h3 { margin: 0 0 12px; font-size: 1.1rem; }
+    .result-body p.desc { font-size: 1rem; color: var(--text); margin: 0 0 18px; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+    .feature-cell { padding: 14px 16px; background: var(--surface-2); border-radius: 10px; }
+    .feature-cell .fc-label { font-size: .78rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .feature-cell .fc-text { font-size: .9rem; color: var(--text-muted); }
+
+    .tip-box {
+      padding: 16px 18px; border-left: 4px solid var(--rating, #2F6B4F);
+      background: var(--surface-2); border-radius: 0 10px 10px 0;
+    }
+    .tip-box p { margin: 0; font-size: .95rem; color: var(--text-muted); }
+    .tie-box {
+      margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+      background: var(--tag-peach-bg); color: var(--tag-peach-text);
+      font-size: .92rem; font-weight: 600;
+    }
+
+    /* Care grid */
+    .care-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 18px; }
+    .care-cell { padding: 16px 18px; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface); }
+    .care-cell .cc-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: .92rem; margin-bottom: 6px; }
+    .care-cell .cc-label .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+    .care-cell p { margin: 0; font-size: .9rem; color: var(--text-muted); }
+
+    /* Score bars */
+    .score-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .score-row { display: grid; grid-template-columns: 76px 1fr 44px; align-items: center; gap: 12px; }
+    .score-row .sr-name { font-size: .88rem; font-weight: 600; }
+    .score-row .sr-bar { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .score-row .sr-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .score-row .sr-val { font-size: .82rem; color: var(--text-muted); text-align: right; }
+    .score-row.main .sr-name { color: var(--primary); }
+    .score-row.main .sr-fill { background: var(--primary); }
+
+    .result-foot { text-align: center; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+
+    @media (max-width: 680px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .care-grid { grid-template-columns: 1fr; }
+      .question-card { padding: 24px 20px; }
+      .result-body { padding: 24px 20px; }
+      .view { padding: 32px 0 60px; }
+      .option .opt-scale { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" id="brandHome">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2C8 6 6 9.5 6 13a6 6 0 0 0 12 0c0-3.5-2-7-6-11z"/>
+            <path d="M12 22v-6"/>
+          </svg>
+        </span>
+        解锁你的中医体质
+      </a>
+      <div class="header-tools">
+        <button class="icon-btn" id="themeToggle" aria-label="切换明暗主题">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ===== 视图：首页 ===== -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <span class="eyebrow">中医体质辨识 · 九种基本类型</span>
+        <h1>解锁你的中医体质</h1>
+        <p class="lead">中医认为，体质是人体在先天禀赋与后天获得基础上形成的、相对稳定的固有特质。不同体质在形态、功能、情绪与适应能力上各有偏向，也对应着不同的日常调养方向。</p>
+        <p class="lead">这份测试依据《中医体质分类与判定》标准量表条目精简改编，共 27 题、五级评分，约 4 分钟，完成后给出你的主导体质、兼夹倾向与饮食、起居、运动、情志调养建议。</p>
+      </div>
+
+      <div class="type-chips">
+        <span class="chip chip-green">平和质</span>
+        <span class="chip chip-peach">气虚质</span>
+        <span class="chip chip-blue">阳虚质</span>
+        <span class="chip chip-peach">阴虚质</span>
+        <span class="chip chip-purple">痰湿质</span>
+        <span class="chip chip-peach">湿热质</span>
+        <span class="chip chip-purple">血瘀质</span>
+        <span class="chip chip-blue">气郁质</span>
+        <span class="chip chip-green">特禀质</span>
+      </div>
+
+      <div class="home-actions">
+        <button class="btn" id="startBtn">开始测试</button>
+      </div>
+
+      <!-- 资料来源与免责声明（开始页） -->
+      <div class="note-block">
+        <h3>资料来源</h3>
+        <ul>
+          <li>体质分类框架与量表条目：中华中医药学会《中医体质分类与判定》（ZYYXH/T 157—2009），王琦、朱燕波起草，北京中医药大学；九种体质分类源于王琦院士中医体质学说。</li>
+          <li>调养方向参考上述标准中各体质特征，及公开中医养生科普资料整理，为通用生活方式建议。</li>
+          <li>本测试由标准量表 60 条目精简改编为 27 题，评分与判定为网页简化版本，未经过临床信效度校验。</li>
+        </ul>
+        <h3 style="margin-top:16px;">免责声明</h3>
+        <ul>
+          <li>本测试仅供健康科普与自我了解参考，结果<strong>不构成中医诊断、辨证结论，也不构成用药或治疗建议</strong>。</li>
+          <li>体质辨识需由执业中医师结合面诊、舌象、脉象等综合判断；如有身体不适、慢性疾病或正在服药，请及时前往正规医疗机构就诊。</li>
+          <li>题目反映近一年的主观体验；体质并非一成不变，可随饮食、作息、环境、运动等因素动态变化。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 视图：答题 ===== -->
+    <section class="view" id="view-quiz">
+      <div class="quiz-top">
+        <span class="quiz-count" id="quizCount">1 / 27</span>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+      <div class="question-card">
+        <p class="stem">请根据近一年的体验和感觉，选择最符合你的程度</p>
+        <h2 id="questionText"></h2>
+        <div class="options" id="optionsBox"></div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：结果 ===== -->
+    <section class="view" id="view-result">
+      <div class="result-head">
+        <span class="eyebrow">你的体质辨识结果</span>
+        <h1 id="resultName"></h1>
+        <div class="result-tags" id="resultTags"></div>
+      </div>
+
+      <div class="result-body">
+        <h3>体质画像</h3>
+        <p class="desc" id="resultDesc"></p>
+        <div class="feature-grid" id="featureGrid"></div>
+        <div class="tie-box" id="tieBox" hidden></div>
+      </div>
+
+      <div class="result-body">
+        <h3>日常调养方向</h3>
+        <div class="care-grid" id="careGrid"></div>
+      </div>
+
+      <div class="result-body">
+        <h3>九体质得分概览</h3>
+        <p style="font-size:.86rem;color:var(--text-muted);margin:0 0 6px;">转化分越高，该体质倾向越明显；分数仅为本次自测的相对参考。</p>
+        <div class="score-list" id="scoreList"></div>
+      </div>
+
+      <!-- 资料来源与免责声明（结尾页） -->
+      <div class="note-block">
+        <h3>资料来源</h3>
+        <ul>
+          <li>体质分类框架与量表条目：中华中医药学会《中医体质分类与判定》（ZYYXH/T 157—2009），王琦、朱燕波起草，北京中医药大学；九种体质分类源于王琦院士中医体质学说。</li>
+          <li>调养方向参考上述标准中各体质特征，及公开中医养生科普资料整理，为通用生活方式建议。</li>
+          <li>本测试由标准量表 60 条目精简改编为 27 题，评分与判定为网页简化版本，未经过临床信效度校验。</li>
+        </ul>
+        <h3 style="margin-top:16px;">免责声明</h3>
+        <ul>
+          <li>本测试结果仅供健康科普与自我了解参考，<strong>不能替代执业中医师的面诊辨证</strong>，也不构成诊断、用药或治疗建议。</li>
+          <li>如有明显不适、慢性疾病、过敏史或正在服药，请前往正规医疗机构就诊，勿仅凭本结果自行调理或用药。</li>
+          <li>体质会随生活方式与环境动态变化，建议结合长期身体状态观察，必要时定期复测。</li>
+        </ul>
+      </div>
+
+      <div class="result-foot">
+        <button class="btn" id="retakeBtn">重新测一次</button>
+        <button class="btn btn-ghost" id="homeBtn">返回首页</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* ===================== 量表选项（五级评分 1–5） ===================== */
+const SCALE = [
+  { v: 1, label: "没有", hint: "根本不" },
+  { v: 2, label: "很少", hint: "有一点" },
+  { v: 3, label: "有时", hint: "有些" },
+  { v: 4, label: "经常", hint: "相当" },
+  { v: 5, label: "总是", hint: "非常" }
+];
+
+/* ===================== 题库（27 题，九体质各 3 题，交错排列）
+   t: A 平和 / B 气虚 / C 阳虚 / D 阴虚 / E 痰湿 / F 湿热 / G 血瘀 / H 气郁 / I 特禀
+   条目改编自 ZYYXH/T 157—2009 附录《中医体质分类与判定表》
+===================================================================== */
+const QUESTIONS = [
+  // —— 第一轮：各体质第 1 题 ——
+  { t: "A", text: "您精力充沛吗？" },
+  { t: "B", text: "您容易疲乏吗？" },
+  { t: "C", text: "您手脚发凉吗？" },
+  { t: "D", text: "您感到手脚心发热吗？" },
+  { t: "E", text: "您感到身体沉重、不轻松或不爽快吗？" },
+  { t: "F", text: "您面部或鼻部容易油腻、油亮发光吗？" },
+  { t: "G", text: "您的皮肤会不知不觉出现青紫瘀斑（皮下出血）吗？" },
+  { t: "H", text: "您感到闷闷不乐、情绪低沉吗？" },
+  { t: "I", text: "您没有感冒时也会打喷嚏吗？" },
+
+  // —— 第二轮：各体质第 2 题 ——
+  { t: "A", text: "您能适应外界自然和社会环境的变化吗？" },
+  { t: "B", text: "您容易气短（呼吸短促、接不上气）吗？" },
+  { t: "C", text: "您感到怕冷、衣服穿得比别人多吗？" },
+  { t: "D", text: "您口干咽燥、总想喝水吗？" },
+  { t: "E", text: "您腹部肥满松软吗？" },
+  { t: "F", text: "您容易生痤疮或疮疖吗？" },
+  { t: "G", text: "您面色晦暗或容易出现褐斑吗？" },
+  { t: "H", text: "您容易精神紧张、焦虑不安吗？" },
+  { t: "I", text: "您没有感冒时也会鼻塞、流鼻涕吗？" },
+
+  // —— 第三轮：各体质第 3 题 ——
+  { t: "A", text: "您的睡眠、胃口和大小便总体正常吗？" },
+  { t: "B", text: "您比别人更容易患感冒吗？" },
+  { t: "C", text: "您吃（喝）凉的东西会感到不舒服，或怕吃凉东西吗？" },
+  { t: "D", text: "您容易便秘或大便干燥吗？" },
+  { t: "E", text: "您平时痰多，总觉得咽喉部有痰堵着吗？" },
+  { t: "F", text: "您感到口苦或嘴里有异味吗？" },
+  { t: "G", text: "您口唇颜色偏暗吗？" },
+  { t: "H", text: "您会无缘无故叹气吗？" },
+  { t: "I", text: "您会因季节变化、温度变化或异味等原因咳嗽、起疹或过敏吗？" }
+];
+
+/* ===================== 九体质结果文案 ===================== */
+const TCM = {
+  A: {
+    name: "平和质", code: "A 型", tagline: "阴阳气血调和",
+    rating: "#2F6B4F",
+    feature: "阴阳气血调和，以体态适中、面色红润、精力充沛为主要特征。",
+    body: "体形匀称健壮，面色、肤色润泽，头发稠密有光泽，目光有神，唇色红润。",
+    mind: "性格随和开朗，情绪稳定。",
+    risk: "平素患病较少，对自然环境和社会环境适应能力较强。",
+    desc: "你目前的身体状态较为协调：精力较充沛，睡眠、胃口与二便基本正常，对气候变化和环境变化的适应力较好。这是一种相对健康的体质状态，重点在于维持现有的良好节奏，避免因作息失衡、饮食偏嗜而转向偏颇。",
+    diet: "饮食保持中庸，不饥不饱、不寒不热；五谷杂粮、蔬菜瓜果合理搭配，少吃油腻辛辣与过甜食物。",
+    life: "作息规律、劳逸结合，维持稳定的睡眠与日常节奏即可。",
+    sport: "根据年龄选择跑步、打球、散步、太极拳等规律运动，保持全身气血通畅。",
+    mood: "保持开朗平和的心态，继续维持现有的社交与兴趣节奏。"
+  },
+  B: {
+    name: "气虚质", code: "B 型", tagline: "元气不足",
+    rating: "#7C2D12",
+    feature: "元气不足，以疲乏、气短、自汗等气虚表现为主要特征。",
+    body: "肌肉松软不实；平素语音低弱，气短懒言，容易疲乏，精神不振，易出汗。",
+    mind: "性格偏内向，不喜冒险。",
+    risk: "易患感冒、内脏下垂等病，病后康复较慢；不耐受风、寒、暑、湿邪。",
+    desc: "你容易感到疲乏、气短，精力和抵抗力相对偏弱，活动后可能容易出虚汗。气虚体质的人恢复节奏偏慢，调养重点在于“省着用”元气：避免过度消耗，循序渐进地补益健脾。",
+    diet: "可适当多吃益气健脾的食物，如山药、黄豆、白扁豆、鸡肉、大枣、小米；少吃生冷、油腻、难以消化的食物。",
+    life: "劳逸结合，保证充足睡眠，避免长期劳累、熬夜和思虑过度。",
+    sport: "不宜做大汗淋漓、猛力憋气的运动；优先选择散步、太极拳、八段锦等温和项目，循序渐进。",
+    mood: "多给自己积极鼓励，避免过度思虑和压力堆积；疲劳时及时休息，不必勉强硬撑。"
+  },
+  C: {
+    name: "阳虚质", code: "C 型", tagline: "阳气不足",
+    rating: "#1E3A8A",
+    feature: "阳气不足，以畏寒怕冷、手足不温等虚寒表现为主要特征。",
+    body: "肌肉松软不实；平素畏冷，手足不温，喜热饮食，精神不振。",
+    mind: "性格多沉静、内向。",
+    risk: "易患痰饮、肿胀、泄泻等病；感邪易从寒化；耐夏不耐冬，易感风、寒、湿邪。",
+    desc: "你常年偏怕冷、手脚不温，喜欢温热饮食，受凉或吃凉东西后容易不舒服。阳气相当于身体的“火力”，阳虚体质的调养重点是减少寒凉消耗，注意保暖，逐步温养阳气。",
+    diet: "宜选择性味偏温的食物，如羊肉、生姜、桂圆、红枣、韭菜；少喝冷饮，少吃生冷寒凉、败胃的食物。",
+    life: "注意胃脘、背部、腰膝和足部保暖，避免空调、电扇直吹；居所保持温暖干燥。",
+    sport: "选择温和的有氧运动，多晒太阳；避免长时间吹冷风，运动后及时擦干汗水。",
+    mood: "沉静内向者可多与人交流、参与集体活动，让情绪保持一定的活跃度。"
+  },
+  D: {
+    name: "阴虚质", code: "D 型", tagline: "阴液亏少",
+    rating: "#9F1239",
+    feature: "阴液亏少，以口燥咽干、手足心热等虚热表现为主要特征。",
+    body: "体形偏瘦；手足心热，口燥咽干，鼻微干，喜冷饮，大便干燥。",
+    mind: "性情急躁，外向好动，活泼。",
+    risk: "易患虚劳、不寐等病；感邪易从热化；耐冬不耐夏，不耐受暑、热、燥邪。",
+    desc: "你常感到手足心热、口干咽燥、大便偏干，身体里的“水分与滋润”相对不足，容易出现虚热感。阴虚体质的调养重点是补充滋润、避免耗伤阴液，同时平复急躁情绪。",
+    diet: "宜选择滋阴生津的食物，如梨、银耳、百合、鸭肉、莲藕、桑葚；少吃辛辣、煎炸、烧烤和过于燥热的补品。",
+    life: "避免熬夜和过度出汗，居室宜湿润、凉爽，注意补水。",
+    sport: "选择中小强度的运动，如太极、瑜伽、游泳；避免大汗淋漓，运动后及时补充水分。",
+    mood: "练习静心安神，减少急躁与冲动；静坐、冥想、舒缓的音乐都有助于平复虚火。"
+  },
+  E: {
+    name: "痰湿质", code: "E 型", tagline: "痰湿凝聚",
+    rating: "#78350F",
+    feature: "痰湿凝聚，以形体肥胖、腹部肥满、口黏苔腻等痰湿表现为主要特征。",
+    body: "体形肥胖，腹部肥满松软；面部皮肤油脂较多，多汗且黏，胸闷痰多，口黏腻或甜。",
+    mind: "性格偏温和、稳重，多善于忍耐。",
+    risk: "易患消渴、中风、胸痹等病；对梅雨季节及湿重环境适应能力差。",
+    desc: "你常觉得身体沉重不爽快，腹部松软肥满，面部出油、痰多黏腻。痰湿体质的人体内水液代谢偏慢，调养重点是清淡饮食、坚持运动、减少湿气堆积。",
+    diet: "饮食清淡，少甜腻、肥甘厚味和酒类；多吃蔬菜、粗粮，可适量选用薏苡仁、冬瓜、萝卜等帮助利湿的食物。",
+    life: "居室干燥通风，避免久居潮湿环境；作息规律，不久坐久卧。",
+    sport: "坚持循序渐进的有氧锻炼，如快走、慢跑、骑行、游泳，帮助消耗多余痰湿。",
+    mood: "保持情绪舒畅，避免思虑郁结；日常多活动身体，不要长期待坐不动。"
+  },
+  F: {
+    name: "湿热质", code: "F 型", tagline: "湿热内蕴",
+    rating: "#C2410C",
+    feature: "湿热内蕴，以面垢油光、口苦、苔黄腻等湿热表现为主要特征。",
+    body: "形体中等或偏瘦；面垢油光，易生痤疮，口苦口干，大便黏滞不畅，小便偏黄。",
+    mind: "容易心烦急躁。",
+    risk: "易患疮疖、黄疸、热淋等病；对夏末秋初湿热气候、湿重或气温偏高环境较难适应。",
+    desc: "你面部容易出油、反复长痘，常觉口苦口黏、大便黏滞不爽，情绪也容易急躁。湿热体质如同身体里又湿又热，调养重点是清淡清利、戒除燥热刺激，并给情绪找出口。",
+    diet: "宜清淡、清热利湿，如绿豆、苦瓜、黄瓜、冬瓜、薏苡仁；少吃辛辣温补、烧烤、油炸，尽量不饮酒。",
+    life: "避免熬夜和长期处于闷热潮湿环境，注意皮肤清洁，着装透气。",
+    sport: "可进行中等偏上强度的有氧锻炼，如跑步、游泳、登山，帮助消耗多余湿热。",
+    mood: "戒躁戒怒，情绪上来时先深呼吸缓一缓；通过运动、倾诉等方式及时疏解烦躁。"
+  },
+  G: {
+    name: "血瘀质", code: "G 型", tagline: "血行不畅",
+    rating: "#5B21B6",
+    feature: "血行不畅，以肤色晦暗、舌质紫黯等血瘀表现为主要特征。",
+    body: "肤色晦暗，色素沉着，容易出现瘀斑，口唇黯淡；胖瘦均见。",
+    mind: "容易心烦，健忘。",
+    risk: "易患癥瘕及痛证、血证等；不耐受寒邪。",
+    desc: "你的肤色、口唇偏暗，容易出现瘀斑或黑眼圈，身体某些部位常有固定痛感。血瘀体质的调养重点是促进气血运行、注意保暖、避免久坐，同时保持心情舒畅，防止气机郁滞加重血瘀。",
+    diet: "可适当选用活血化瘀的食物，如山楂、黑木耳、洋葱、醋、玫瑰花茶；少吃过于寒凉、收涩的食物。",
+    life: "注意全身保暖，避免受寒；不要久坐不动，保证睡眠充足。",
+    sport: "坚持能带动全身的运动，如快走、慢跑、舞蹈、健身操，促进气血循环。",
+    mood: "保持心情开朗舒畅，长期郁闷、压抑会加重气血不畅；有心事及时与人沟通。"
+  },
+  H: {
+    name: "气郁质", code: "H 型", tagline: "气机郁滞",
+    rating: "#3730A3",
+    feature: "气机郁滞，以神情抑郁、忧虑脆弱等气郁表现为主要特征。",
+    body: "形体瘦者为多；神情抑郁，情感脆弱，烦闷不乐。",
+    mind: "性格内向不稳定，敏感多虑。",
+    risk: "易患脏躁、梅核气、百合病及郁证等；对精神刺激适应能力较差，不适应阴雨天气。",
+    desc: "你容易情绪低沉、紧张焦虑，多愁善感，常不自觉叹气，喉咙可能有异物感。气郁体质的核心是气机“卡住了”，调养重点是疏解情绪、主动联结外界，让气机流动起来。",
+    diet: "可选用行气解郁的食物，如玫瑰花、佛手、柑橘、陈皮、萝卜；避免过度寒凉收敛，饮食规律。",
+    life: "多参加集体活动，居室保持明亮、通风；减少独处闷坐的时间。",
+    sport: "选择能抒发疏解的运动，如跑步、登山、球类、舞蹈，借助身体活动带动情绪舒展。",
+    mood: "主动向信任的人倾诉，培养兴趣爱好；若长期情绪低落、焦虑明显，建议寻求专业心理支持。"
+  },
+  I: {
+    name: "特禀质", code: "I 型", tagline: "先天失常 · 过敏倾向",
+    rating: "#0F766E",
+    feature: "先天失常，以生理缺陷、过敏反应等为主要特征。",
+    body: "过敏体质者常见哮喘、风团、咽痒、鼻塞、喷嚏等；先天禀赋异常者或有畸形或生理缺陷。",
+    mind: "随禀质不同，情况各异。",
+    risk: "过敏体质者易患哮喘、荨麻疹、花粉症及药物过敏等；对易致敏季节适应能力差，易诱发宿疾。",
+    desc: "你在没有感冒时也容易打喷嚏、鼻塞流涕，或在季节、温度、气味变化时出现咳嗽、皮疹等过敏表现。特禀体质以回避过敏原、增强体质为核心，发作明显时应及时就医。",
+    diet: "饮食清淡、均衡，荤素搭配；留意并避开自己明确过敏的食物，不盲目尝试可疑致敏食材。",
+    life: "尽量避开花粉、尘螨、异味、宠物皮屑等已知过敏原；季节交替时注意防护，居所清洁通风。",
+    sport: "适度锻炼、规律作息以增强体质；过敏高发季节减少长时间户外暴露。",
+    mood: "保持作息规律，减少情绪波动；过敏反复发作时不要硬扛，及时到正规医疗机构就诊。"
+  }
+};
+
+const PIAN_ORDER = ["B", "C", "D", "E", "F", "G", "H", "I"];
+const ALL_ORDER = ["A", "B", "C", "D", "E", "F", "G", "H", "I"];
+
+/* ===================== 状态与渲染 ===================== */
+const state = { idx: 0, answers: [] };
+const $ = (id) => document.getElementById(id);
+const views = { home: $("view-home"), quiz: $("view-quiz"), result: $("view-result") };
+
+function showView(name) {
+  Object.values(views).forEach(v => v.classList.remove("active"));
+  views[name].classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.idx];
+  $("quizCount").textContent = `${state.idx + 1} / ${QUESTIONS.length}`;
+  $("progressBar").style.width = `${(state.idx / QUESTIONS.length) * 100}%`;
+  $("questionText").textContent = q.text;
+  const box = $("optionsBox");
+  box.innerHTML = "";
+  SCALE.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerHTML = `<span class="opt-key">${opt.v}</span><span>${opt.label}</span><span class="opt-scale">${opt.hint}</span>`;
+    btn.addEventListener("click", () => choose(q.t, opt.v));
+    box.appendChild(btn);
+  });
+}
+
+function choose(t, v) {
+  state.answers.push({ t, v });
+  state.idx += 1;
+  if (state.idx < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    $("progressBar").style.width = "100%";
+    renderResult();
+  }
+}
+
+/* ===================== 判定 =====================
+   原始分 = 该体质 3 题分值之和（3–15）
+   转化分 =（原始分 − 条目数）/（条目数 × 4）× 100，范围 0–100
+   判定参考 ZYYXH/T 157—2009 第 4 章，网页简化处理：
+   - 平和质转化分 ≥60 且其余偏颇质均 <30：典型平和质
+   - 平和质 ≥60 且其余偏颇质均 <40：基本平和，伴偏颇倾向
+   - 其余情况取转化分最高且 ≥30 的偏颇质为主导体质；均 <30 归为平和倾向
+   - 兼夹：次高偏颇质转化分 ≥30，且与主体质分差 ≤15
+================================================================= */
+function compute() {
+  const raw = {};
+  QUESTIONS.forEach(q => { raw[q.t] = 0; });
+  state.answers.forEach(a => { raw[a.t] += a.v; });
+
+  const conv = {};
+  ALL_ORDER.forEach(t => {
+    const n = 3;
+    conv[t] = Math.round(((raw[t] - n) / (n * 4)) * 100);
+  });
+
+  const pian = PIAN_ORDER.map(t => ({ t, v: conv[t] })).sort((a, b) => b.v - a.v);
+  const top = pian[0];
+
+  let main, mixed = null, level;
+  if (conv.A >= 60 && top.v < 30) {
+    main = "A"; level = "典型平和质";
+  } else if (conv.A >= 60 && top.v < 40) {
+    main = "A"; level = "基本平和质";
+    if (top.v >= 30) mixed = { t: top.t, v: top.v };
+  } else if (top.v >= 30) {
+    main = top.t;
+    level = top.v >= 40 ? "明确倾向" : "轻度倾向";
+    const second = pian[1];
+    if (second && second.v >= 30 && (top.v - second.v) <= 15) {
+      mixed = { t: second.t, v: second.v };
+    }
+  } else {
+    main = "A"; level = "平和倾向";
+  }
+
+  return { main, mixed, level, conv, pian };
+}
+
+function levelText(v) { return v >= 40 ? "明确倾向" : "轻度倾向"; }
+
+function renderResult() {
+  const { main, mixed, level, conv } = compute();
+  const type = TCM[main];
+
+  $("resultName").textContent = `${type.name} · ${type.code}`;
+  $("resultDesc").textContent = type.desc;
+  document.documentElement.style.setProperty("--rating", type.rating);
+
+  // 标签
+  const tagBox = $("resultTags");
+  tagBox.innerHTML = "";
+  [type.tagline, level].forEach(txt => {
+    const chip = document.createElement("span");
+    chip.className = "chip chip-green";
+    chip.textContent = txt;
+    tagBox.appendChild(chip);
+  });
+
+  // 特征网格
+  const fg = $("featureGrid");
+  fg.innerHTML = "";
+  [["形体特征", type.body], ["心理特征", type.mind], ["发病倾向", type.risk]].forEach(([label, text]) => {
+    const cell = document.createElement("div");
+    cell.className = "feature-cell";
+    cell.innerHTML = `<div class="fc-label">${label}</div><div class="fc-text">${text}</div>`;
+    fg.appendChild(cell);
+  });
+
+  // 兼夹提示
+  const tieBox = $("tieBox");
+  if (mixed) {
+    const m = TCM[mixed.t];
+    tieBox.hidden = false;
+    tieBox.textContent = `兼夹倾向：你同时带有${m.name}（${m.code}）的${levelText(mixed.v)}，调养时可一并参考该体质建议。`;
+  } else {
+    tieBox.hidden = true;
+  }
+
+  // 调养建议
+  const cg = $("careGrid");
+  cg.innerHTML = "";
+  [["饮食", type.diet], ["起居", type.life], ["运动", type.sport], ["情志", type.mood]].forEach(([label, text]) => {
+    const cell = document.createElement("div");
+    cell.className = "care-cell";
+    cell.innerHTML = `<div class="cc-label"><span class="dot"></span>${label}调养</div><p>${text}</p>`;
+    cg.appendChild(cell);
+  });
+
+  // 得分概览
+  const sl = $("scoreList");
+  sl.innerHTML = "";
+  ALL_ORDER.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "score-row" + (t === main ? " main" : "");
+    row.innerHTML =
+      `<span class="sr-name">${TCM[t].name}</span>` +
+      `<div class="sr-bar"><div class="sr-fill" style="width:${conv[t]}%"></div></div>` +
+      `<span class="sr-val">${conv[t]}</span>`;
+    sl.appendChild(row);
+  });
+
+  showView("result");
+}
+
+/* ===================== 事件 ===================== */
+$("startBtn").addEventListener("click", () => {
+  state.idx = 0; state.answers = [];
+  renderQuestion();
+  showView("quiz");
+});
+$("retakeBtn").addEventListener("click", () => {
+  state.idx = 0; state.answers = [];
+  renderQuestion();
+  showView("quiz");
+});
+$("homeBtn").addEventListener("click", () => showView("home"));
+$("brandHome").addEventListener("click", (e) => { e.preventDefault(); showView("home"); });
+
+/* 主题切换 */
+const root = document.documentElement;
+function applyTheme(t) {
+  root.setAttribute("data-theme", t);
+  $("iconMoon").hidden = t === "dark";
+  $("iconSun").hidden = t !== "dark";
+  try { localStorage.setItem("tcm-constitution-theme", t); } catch (e) {}
+}
+(function initTheme() {
+  let t = "light";
+  try { t = localStorage.getItem("tcm-constitution-theme") || "light"; } catch (e) {}
+  applyTheme(t);
+})();
+$("themeToggle").addEventListener("click", () => {
+  applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+</script>
+</body>
+</html>
