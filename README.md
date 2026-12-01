@@ -15,7 +15,7 @@ GitHub Pages：<https://wintermoon123.github.io/constitution/>
 | `.nojekyll` | 告知 GitHub Pages 跳过 Jekyll 构建，直接按静态文件发布 |
 | `.gitignore` | 忽略系统文件与本地工作数据 |
 | `favicon.png` / `favicon-dark.png` | 站点图标（64×64），按系统深浅色自动切换；由源图放大／重着色生成 |
-| `apple-touch-icon.png` | iOS「添加到主屏」图标（180×180，品牌绿底白线，不透明） |
+| `apple-touch-icon.png` | iOS「添加到主屏」图标（180×180，白底黑线条，不透明） |
 | `clipboard-minus.png` | 站点图标源图（24×24，透明底黑线） |
 
 后续修改请统一编辑 `index.html`，并同步更新另一份副本。
