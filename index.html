@@ -218,6 +218,19 @@
       .view { padding: 32px 0 60px; }
       .option .opt-scale { display: none; }
     }
+    /* ===== 答题导航：上一题 / 下一题 ===== */
+    .option.selected { border-color: var(--primary); background: var(--tag-green-bg); }
+    .option.selected .opt-key { background: var(--primary); color: var(--on-primary); }
+    .quiz-nav { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+    .quiz-nav .nav-spacer { flex: 1; }
+    .quiz-nav .btn { min-height: 48px; padding: 0 24px; font-size: .98rem; }
+    .quiz-hint { margin: 12px 0 0; font-size: .84rem; color: var(--text-muted); text-align: center; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .btn:disabled:hover { background: var(--primary); }
+    .btn-ghost:disabled:hover { background: var(--surface); }
+    @media (max-width: 680px) {
+      .quiz-nav .btn { padding: 0 16px; font-size: .9rem; }
+    }
   </style>
 </head>
 <body>
@@ -295,6 +308,14 @@
         <h2 id="questionText"></h2>
         <div class="options" id="optionsBox"></div>
       </div>
+
+      <!-- 答题导航：上一题 / 下一题（末题显示「查看结果」） -->
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" id="prevBtn">← 上一题</button>
+        <span class="nav-spacer"></span>
+        <button class="btn" id="nextBtn">下一题 →</button>
+      </div>
+      <p class="quiz-hint" id="quizHint"></p>
     </section>
 
     <!-- ===== 视图：结果 ===== -->
@@ -532,29 +553,74 @@ function showView(name) {
 
 function renderQuestion() {
   const q = QUESTIONS[state.idx];
+  const isLast = state.idx === QUESTIONS.length - 1;
+  const answered = state.answers[state.idx];
+
   $("quizCount").textContent = `${state.idx + 1} / ${QUESTIONS.length}`;
   $("progressBar").style.width = `${(state.idx / QUESTIONS.length) * 100}%`;
   $("questionText").textContent = q.text;
+
   const box = $("optionsBox");
   box.innerHTML = "";
   SCALE.forEach(opt => {
     const btn = document.createElement("button");
-    btn.className = "option";
+    btn.className = "option" + (answered && answered.v === opt.v ? " selected" : "");
     btn.innerHTML = `<span class="opt-key">${opt.v}</span><span>${opt.label}</span><span class="opt-scale">${opt.hint}</span>`;
     btn.addEventListener("click", () => choose(q.t, opt.v));
     box.appendChild(btn);
   });
+
+  $("prevBtn").disabled = state.idx === 0;
+  $("nextBtn").disabled = false;
+  $("nextBtn").textContent = isLast ? "查看结果" : "下一题 →";
+  $("quizHint").textContent = isLast
+    ? "最后一题：选择答案后将自动显示结果，也可直接点击「查看结果」。"
+    : (answered
+        ? "本题已作答，可重新选择修改；修改后停留在本题，用上方按钮继续。"
+        : "请选择一个答案；选择后将自动进入下一题。");
 }
 
 function choose(t, v) {
-  state.answers.push({ t, v });
-  state.idx += 1;
-  if (state.idx < QUESTIONS.length) {
+  const isReview = state.answers[state.idx] !== undefined;
+  state.answers[state.idx] = { t, v };
+
+  if (isReview) {
+    renderQuestion();   // 回看修改：仅更新选中态，不自动跳转
+    return;
+  }
+  if (state.idx < QUESTIONS.length - 1) {
+    state.idx += 1;
     renderQuestion();
   } else {
     $("progressBar").style.width = "100%";
     renderResult();
   }
+}
+
+function gotoPrev() {
+  if (state.idx > 0) {
+    state.idx -= 1;
+    renderQuestion();
+  }
+}
+
+function gotoNext() {
+  if (state.idx < QUESTIONS.length - 1) {
+    state.idx += 1;
+    renderQuestion();
+    return;
+  }
+  // 末题「查看结果」：校验 27 题是否全部作答
+  const missing = QUESTIONS.length - state.answers.filter(Boolean).length;
+  if (missing > 0) {
+    const firstMissing = QUESTIONS.findIndex((_, i) => !state.answers[i]);
+    state.idx = firstMissing >= 0 ? firstMissing : state.idx;
+    renderQuestion();
+    $("quizHint").textContent = `还有 ${missing} 题未作答，已跳转到第 ${state.idx + 1} 题，答完后即可查看结果。`;
+    return;
+  }
+  $("progressBar").style.width = "100%";
+  renderResult();
 }
 
 /* ===================== 判定 =====================
@@ -678,6 +744,8 @@ $("retakeBtn").addEventListener("click", () => {
   showView("quiz");
 });
 $("homeBtn").addEventListener("click", () => showView("home"));
+$("prevBtn").addEventListener("click", gotoPrev);
+$("nextBtn").addEventListener("click", gotoNext);
 $("brandHome").addEventListener("click", (e) => { e.preventDefault(); showView("home"); });
 
 /* 主题切换 */
